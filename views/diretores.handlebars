@@ -1,0 +1,21 @@
+<h1>Lista de Diretores</h1>
+<a href="/diretores/cadastrar">Cadastrar Diretor</a> |
+<a href="/">Página inicial</a>
+<hr>
+{{#if diretores.length}}
+<ul>
+  {{#each diretores}}
+    <li>
+      <a href="/diretores/{{this.id}}">{{this.nome}}</a>
+      - {{this.anoNascimento}}
+      - {{#if this.emAtividade}}Em atividade{{else}}Inativo{{/if}}
+      <a href="/diretores/{{this.id}}/editar">Editar</a>
+      <form action="/diretores/{{this.id}}?_method=DELETE" method="POST" style="display: inline;">
+        <button type="submit">Excluir</button>
+      </form>
+    </li>
+  {{/each}}
+</ul>
+{{else}}
+<p>Nenhum diretor cadastrado.</p>
+{{/if}}

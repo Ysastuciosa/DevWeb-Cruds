@@ -1,0 +1,17 @@
+<h1>Cadastrar Artista</h1>
+<form action="/artistas" method="POST">
+  <div><label>Nome:</label><input type="text" name="nome" required></div><br>
+  <div><label>Ano de nascimento:</label><input type="number" name="anoNascimento" required></div><br>
+  <div><label>Foto (URL ou string):</label><input type="text" name="foto"></div><br>
+  <div><label>Nome artístico:</label><input type="text" name="nomeArtistico"></div><br>
+  <div><label>Técnicas de atuação:</label><input type="text" name="tecnicasAtuacao"></div><br>
+  <div>
+    <label>Em atividade:</label>
+    <select name="emAtividade">
+      <option value="true">Sim</option>
+      <option value="false">Não</option>
+    </select>
+  </div><br>
+  <button type="submit">Cadastrar</button>
+</form>
+<p><a href="/artistas">Voltar para artistas</a></p>

@@ -1,0 +1,14 @@
+<h1>Editar Diretor</h1>
+<form action="/diretores/{{diretor.id}}?_method=PUT" method="POST">
+  <div><label>Nome:</label><input type="text" name="nome" value="{{diretor.nome}}" required></div><br>
+  <div><label>Ano de nascimento:</label><input type="number" name="anoNascimento" value="{{diretor.anoNascimento}}" required></div><br>
+  <div>
+    <label>Em atividade:</label>
+    <select name="emAtividade">
+      <option value="true" {{#if diretor.emAtividade}}selected{{/if}}>Sim</option>
+      <option value="false" {{#unless diretor.emAtividade}}selected{{/unless}}>Não</option>
+    </select>
+  </div><br>
+  <button type="submit">Salvar alterações</button>
+</form>
+<p><a href="/diretores/{{diretor.id}}">Cancelar</a></p>

@@ -1,0 +1,12 @@
+<h1>Detalhes do Artista</h1>
+<p><strong>Nome:</strong> {{artista.nome}}</p>
+<p><strong>Ano de nascimento:</strong> {{artista.anoNascimento}}</p>
+<p><strong>Foto:</strong> {{artista.foto}}</p>
+<p><strong>Nome artístico:</strong> {{artista.nomeArtistico}}</p>
+<p><strong>Técnicas de atuação:</strong> {{artista.tecnicasAtuacao}}</p>
+<p><strong>Em atividade:</strong> {{#if artista.emAtividade}}Sim{{else}}Não{{/if}}</p>
+<a href="/artistas/{{artista.id}}/editar">Editar</a> |
+<a href="/artistas">Voltar para artistas</a>
+<form action="/artistas/{{artista.id}}?_method=DELETE" method="POST">
+  <button type="submit">Excluir</button>
+</form>

@@ -1,0 +1,9 @@
+<h1>Detalhes do Diretor</h1>
+<p><strong>Nome:</strong> {{diretor.nome}}</p>
+<p><strong>Ano de nascimento:</strong> {{diretor.anoNascimento}}</p>
+<p><strong>Em atividade:</strong> {{#if diretor.emAtividade}}Sim{{else}}Não{{/if}}</p>
+<a href="/diretores/{{diretor.id}}/editar">Editar</a> |
+<a href="/diretores">Voltar para diretores</a>
+<form action="/diretores/{{diretor.id}}?_method=DELETE" method="POST">
+  <button type="submit">Excluir</button>
+</form>
