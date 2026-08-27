@@ -1,0 +1,41 @@
+<h1>Detalhes do Filme</h1>
+
+<p><strong>Nome:</strong> {{filme.nome}}</p>
+<p><strong>Ano:</strong> {{filme.ano}}</p>
+
+<hr>
+
+<h3>Categorias</h3>
+{{#if filme.categorias.length}}
+  <ul>
+    {{#each filme.categorias}}
+      <li>{{this.nome}}</li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p>Nenhuma categoria associada.</p>
+{{/if}}
+
+<hr>
+
+<h3>Artistas</h3>
+{{#if filme.artistas.length}}
+  <ul>
+    {{#each filme.artistas}}
+      <li>{{this.nome}} ({{this.anoNascimento}})</li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p>Nenhum artista associado.</p>
+{{/if}}
+
+<hr>
+
+<p>
+  <a href="/filmes/{{filme.id}}/editar">Editar</a> |
+  <a href="/filmes">Voltar para a lista</a>
+</p>
+
+<form action="/filmes/{{filme.id}}?_method=DELETE" method="POST">
+  <button type="submit">Excluir Filme</button>
+</form>

@@ -4,7 +4,39 @@ const sequelize = require('./config/bd');
 const Filme = require('./models/filme.model');
 const Artista = require('./models/artista.model');
 const Diretor = require('./models/diretor.model');
+const Categoria = require('./models/categoria.model');
+const ArtistaFilme = require('./models/artista-filme.model');
 const methodOverride = require('method-override');
+
+// Relacionamento N:N entre Filme (equivalente a Livro no enunciado) e Categoria.
+Filme.belongsToMany(Categoria, {
+  through: 'FilmeCategorias',
+  as: 'categorias',
+  foreignKey: 'filmeId',
+  otherKey: 'categoriaId'
+});
+
+Categoria.belongsToMany(Filme, {
+  through: 'FilmeCategorias',
+  as: 'filmes',
+  foreignKey: 'categoriaId',
+  otherKey: 'filmeId'
+});
+
+// Tabela intermediária explícita para o relacionamento N:N Artista-Filme.
+Filme.belongsToMany(Artista, {
+  through: ArtistaFilme,
+  as: 'artistas',
+  foreignKey: 'filmeId',
+  otherKey: 'artistaId'
+});
+
+Artista.belongsToMany(Filme, {
+  through: ArtistaFilme,
+  as: 'filmes',
+  foreignKey: 'artistaId',
+  otherKey: 'filmeId'
+});
 
 const app = express();
 
@@ -19,6 +51,27 @@ function converterEmAtividade(valor) {
   return valor === 'true' || valor === true;
 }
 
+function normalizarCategorias(valor) {
+  const valores = Array.isArray(valor) ? valor : [valor];
+
+  return [...new Set(
+    valores
+      .flatMap((item) => String(item || '').split(','))
+      .map((nome) => nome.trim())
+      .filter(Boolean)
+  )];
+}
+
+function normalizarIds(valor) {
+  const valores = Array.isArray(valor) ? valor : [valor];
+
+  return [...new Set(
+    valores
+      .map((item) => Number(item))
+      .filter((id) => Number.isInteger(id) && id > 0)
+  )];
+}
+
 app.get('/', (req, res) => {
   res.render('home', { titulo: 'Página Inicial' });
 });
@@ -29,11 +82,93 @@ app.get('/filmes', async (req, res) => {
   res.render('filmes', { filmes });
 });
 
-app.get('/filmes/cadastrar', (req, res) => res.render('cadastrarFilme'));
+app.get('/filmes/cadastrar', async (req, res) => {
+  const artistas = await Artista.findAll({
+    raw: true,
+    order: [['nome', 'ASC']]
+  });
 
+  res.render('cadastrarFilme', { artistas });
+});
+
+// Exercício 8: cadastra um filme e associa duas ou mais categorias.
 app.post('/filmes', async (req, res) => {
-  await Filme.create({ nome: req.body.nome, ano: req.body.ano });
-  res.redirect('/filmes');
+  try {
+    const nomesCategorias = normalizarCategorias(req.body.categorias);
+    const idsArtistas = normalizarIds(req.body.artistas);
+
+    if (nomesCategorias.length < 2) {
+      return res.status(400).send('Informe pelo menos duas categorias.');
+    }
+
+    if (idsArtistas.length < 1) {
+      return res.status(400).send('Selecione pelo menos um artista.');
+    }
+
+    const artistas = await Artista.findAll({
+      where: { id: idsArtistas }
+    });
+
+    if (artistas.length !== idsArtistas.length) {
+      return res.status(400).send('Um ou mais artistas selecionados não existem.');
+    }
+
+    const filme = await Filme.create({
+      nome: req.body.nome,
+      ano: req.body.ano
+    });
+
+    // No SQLite, faça os findOrCreate em sequência para evitar SQLITE_BUSY
+    // quando duas transações tentam gravar categorias ao mesmo tempo.
+    const categorias = [];
+    for (const nome of nomesCategorias) {
+      const [categoria] = await Categoria.findOrCreate({ where: { nome } });
+      categorias.push(categoria);
+    }
+
+    // Método mágico gerado pelo belongsToMany acima.
+    await filme.setCategorias(categorias);
+    await filme.setArtistas(artistas);
+
+    res.redirect(`/filmes/${filme.id}`);
+  } catch (erro) {
+    console.error('Erro ao cadastrar filme com categorias:', erro);
+    res.status(500).send('Não foi possível cadastrar o filme.');
+  }
+});
+
+// Exercício 9: busca um filme pelo ID, incluindo e exibindo as categorias no terminal.
+app.get('/filmes/:id', async (req, res) => {
+  try {
+    const filme = await Filme.findByPk(req.params.id, {
+      include: [
+        {
+          model: Categoria,
+          as: 'categorias',
+          through: { attributes: [] }
+        },
+        {
+          model: Artista,
+          as: 'artistas',
+          through: { attributes: [] }
+        }
+      ]
+    });
+
+    if (!filme) {
+      return res.status(404).send('Filme não encontrado.');
+    }
+
+    console.log('Filme encontrado com categorias:');
+    console.log(filme.toJSON());
+
+    // O objeto continua sendo exibido no terminal para a atividade 9.
+    // No navegador, renderizamos uma tela visual em vez de mostrar JSON puro.
+    res.render('detalharFilme', { filme: filme.toJSON() });
+  } catch (erro) {
+    console.error('Erro ao buscar filme com categorias:', erro);
+    res.status(500).send('Não foi possível consultar o filme.');
+  }
 });
 
 app.get('/filmes/:id/editar', async (req, res) => {

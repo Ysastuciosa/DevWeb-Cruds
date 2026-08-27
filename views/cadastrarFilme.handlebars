@@ -1,23 +1,53 @@
-<h1>Cadastrar Filme</h1>
+<h1>Cadastrar filme</h1>
 
 <form action="/filmes" method="POST">
 
   <div>
-    <label>Nome do Filme:</label>
-    <input type="text" name="nome">
+    <label for="nome">Nome do filme:</label>
+    <input id="nome" type="text" name="nome" required>
   </div>
 
   <br>
 
   <div>
-    <label>Ano:</label>
-    <input type="number" name="ano">
+    <label for="ano">Ano:</label>
+    <input id="ano" type="number" name="ano" required>
   </div>
 
   <br>
 
-  <button type="submit">
-    Cadastrar
-  </button>
+  <div>
+    <label for="artistas">Artistas:</label>
+    {{#if artistas.length}}
+      <select id="artistas" name="artistas" multiple size="5" required>
+        {{#each artistas}}
+          <option value="{{this.id}}">{{this.nome}}</option>
+        {{/each}}
+      </select>
+      <small>Use Ctrl (Windows/Linux) ou Command (macOS) para escolher mais de um.</small>
+    {{else}}
+      <p>Nenhum artista cadastrado. Cadastre um artista antes de cadastrar o filme.</p>
+    {{/if}}
+  </div>
+
+  <br>
+
+  <div>
+    <label for="categorias">Categorias:</label>
+    <input
+      id="categorias"
+      type="text"
+      name="categorias"
+      placeholder="Ação, Drama"
+      required
+    >
+    <small>Informe pelo menos duas categorias, separadas por vírgula.</small>
+  </div>
+
+  <br>
+
+  <button type="submit">Cadastrar</button>
 
 </form>
+
+<p><a href="/filmes">Voltar para filmes</a></p>
